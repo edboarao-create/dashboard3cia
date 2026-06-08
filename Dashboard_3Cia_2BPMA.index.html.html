@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — 3ª Cia / 2º BPMA · Canoinhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --g1:#0D1F16; --g2:#1A3A2A; --g3:#2C6E49; --g4:#52B788; --g5:#D8F3DC;
+    --b1:#0D1B2A; --b2:#1B4965; --b3:#2D7DD2; --b4:#84C5F4;
+    --a1:#BA7517; --a2:#F4D06F;
+    --r1:#7B2020; --r2:#E24B4A;
+    --n0:#0A0E0C; --n1:#111815; --n2:#1C2620; --n3:#2A3530;
+    --n4:#3D4F47; --n5:#5C6B63; --n6:#8A9E94; --n7:#B8C9BE; --n8:#E4EDE6; --n9:#F4F8F5;
+    --white:#FFFFFF;
+    --font-main:'IBM Plex Sans',sans-serif;
+    --font-mono:'IBM Plex Mono',monospace;
+    --radius:6px; --radius-lg:10px;
+    --shadow:0 2px 8px rgba(0,0,0,.18);
+    --shadow-lg:0 4px 20px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--n1);color:var(--n8);font-family:var(--font-main);font-size:14px;min-height:100vh}
+  
+  /* ── TOPBAR ── */
+  .topbar{background:var(--n0);border-bottom:1px solid var(--n3);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+  .topbar-brand{display:flex;align-items:center;gap:12px}
+  .topbar-brand .logo{width:32px;height:32px;background:var(--g3);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .topbar-brand h1{font-size:14px;font-weight:600;letter-spacing:.02em;color:var(--white)}
+  .topbar-brand span{font-size:12px;color:var(--n6);font-weight:300}
+  .topbar-right{font-family:var(--font-mono);font-size:11px;color:var(--n6)}
+  .topbar-badge{background:var(--g3);color:var(--white);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500;margin-left:8px}
+
+  /* ── LAYOUT ── */
+  .layout{display:flex;min-height:calc(100vh - 56px)}
+  .sidebar{width:200px;flex-shrink:0;background:var(--n0);border-right:1px solid var(--n3);padding:16px 0;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+  .main{flex:1;padding:24px;overflow:auto}
+  @media(max-width:700px){.sidebar{display:none}.main{padding:16px}}
+
+  /* ── SIDEBAR NAV ── */
+  .nav-section{padding:0 12px;margin-bottom:20px}
+  .nav-label{font-size:10px;font-weight:600;color:var(--n5);text-transform:uppercase;letter-spacing:.1em;padding:0 8px;margin-bottom:6px}
+  .nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--n7);transition:all .15s;border:none;background:transparent;width:100%;text-align:left}
+  .nav-item:hover{background:var(--n2);color:var(--white)}
+  .nav-item.active{background:var(--g2);color:var(--g4);font-weight:500}
+  .nav-item .icon{font-size:16px;width:20px;text-align:center}
+  .nav-divider{height:1px;background:var(--n3);margin:8px 12px}
+
+  /* ── PAGE HEADER ── */
+  .page-header{margin-bottom:20px}
+  .page-title{font-size:20px;font-weight:600;color:var(--white);letter-spacing:-.01em}
+  .page-sub{font-size:12px;color:var(--n6);margin-top:4px}
+
+  /* ── METRICS ── */
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+  .metric{background:var(--n2);border:1px solid var(--n3);border-radius:var(--radius-lg);padding:14px 16px}
+  .metric-label{font-size:11px;color:var(--n6);margin-bottom:4px}
+  .metric-value{font-size:24px;font-weight:600;font-family:var(--font-mono);color:var(--white);line-height:1}
+  .metric-sub{font-size:11px;color:var(--n5);margin-top:4px}
+  .m-green .metric-value{color:var(--g4)}
+  .m-amber .metric-value{color:var(--a2)}
+  .m-red .metric-value{color:var(--r2)}
+  .m-blue .metric-value{color:var(--b4)}
+
+  /* ── CARDS ── */
+  .card{background:var(--n2);border:1px solid var(--n3);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:16px}
+  .card-title{font-size:13px;font-weight:500;color:var(--n7);margin-bottom:12px;text-transform:uppercase;letter-spacing:.05em;font-family:var(--font-mono)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:900px){.two-col,.three-col{grid-template-columns:1fr}}
+
+  /* ── SECTION TABS ── */
+  .section-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;background:var(--n0);padding:4px;border-radius:var(--radius-lg);width:fit-content}
+  .stab{padding:6px 14px;border-radius:var(--radius);cursor:pointer;font-size:12px;font-weight:500;color:var(--n6);transition:all .15s;border:none;background:transparent}
+  .stab:hover{color:var(--white)}
+  .stab.active{background:var(--g2);color:var(--g4)}
+  .stab-panel{display:none}
+  .stab-panel.active{display:block}
+
+  /* ── TABLES / ROWS ── */
+  .data-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--n3);font-size:12px}
+  .data-row:last-child{border-bottom:none}
+  .data-label{color:var(--n6)}
+  .data-val{font-weight:500;color:var(--n8)}
+
+  /* ── BADGES ── */
+  .badge{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;white-space:nowrap}
+  .b-green{background:rgba(82,183,136,.15);color:#52B788}
+  .b-amber{background:rgba(244,208,111,.12);color:#F4D06F}
+  .b-red{background:rgba(226,75,74,.15);color:#E24B4A}
+  .b-gray{background:var(--n3);color:var(--n6)}
+  .b-blue{background:rgba(45,125,210,.15);color:#84C5F4}
+
+  /* ── PROGRESS ── */
+  .prog-wrap{margin-top:6px}
+  .prog-bar{height:4px;border-radius:2px;background:var(--n3)}
+  .prog-fill{height:100%;border-radius:2px}
+
+  /* ── PERSON CARDS ── */
+  .person-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+  .person-card{background:var(--n3);border-radius:var(--radius);padding:10px 12px;display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;font-family:var(--font-mono)}
+  .av-cmd{background:var(--b2);color:var(--b4)}
+  .av-nco{background:var(--g2);color:var(--g4)}
+  .av-pm{background:rgba(186,117,23,.2);color:var(--a2)}
+  .av-ctisp{background:var(--n4);color:var(--n7)}
+  .p-name{font-size:12px;font-weight:500;color:var(--white)}
+  .p-role{font-size:11px;color:var(--n6)}
+
+  /* ── CALENDAR ── */
+  .cal-grid{display:grid;grid-template-columns:70px 1fr;gap:3px 0}
+  .cal-month{font-size:11px;font-weight:500;color:var(--n6);font-family:var(--font-mono);padding:5px 0;align-self:flex-start;padding-top:9px}
+  .cal-pills{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}
+  .pill{font-size:11px;padding:3px 9px;border-radius:99px}
+  .pill-gn{background:rgba(82,183,136,.15);color:#52B788}
+  .pill-bl{background:rgba(45,125,210,.15);color:#84C5F4}
+  .cal-sep{grid-column:1/-1;height:1px;background:var(--n3);margin:2px 0}
+
+  /* ── CONV CARDS ── */
+  .conv-card{background:var(--n2);border:1px solid var(--n3);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:12px}
+  .conv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .conv-name{font-size:13px;font-weight:500;color:var(--white)}
+  .conv-sub{font-size:11px;color:var(--n5);margin-top:2px}
+  .conv-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .cn-label{font-size:10px;color:var(--n5)}
+  .cn-val{font-size:15px;font-weight:600;font-family:var(--font-mono)}
+
+  /* ── MUN CARDS ── */
+  .mun-inner-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+  .mun-stab{padding:4px 10px;border-radius:var(--radius);cursor:pointer;font-size:11px;color:var(--n6);border:1px solid var(--n3);background:transparent}
+  .mun-stab:hover{color:var(--n8)}
+  .mun-stab.active{background:rgba(82,183,136,.15);color:var(--g4);border-color:rgba(82,183,136,.3)}
+  .mun-panel{display:none}
+  .mun-panel.active{display:block}
+
+  /* ── ALERTA TABLE ── */
+  .at-grid{display:grid;grid-template-columns:75px 65px 60px 70px 1fr 80px;gap:4px 8px;align-items:center;font-size:11px}
+  .at-head{color:var(--n5);font-family:var(--font-mono);font-size:10px;padding-bottom:6px;border-bottom:1px solid var(--n3)}
+  .at-row{padding:5px 0;border-bottom:1px solid var(--n3)}
+  .at-row:last-child{border-bottom:none}
+
+  /* ── OFICIO TABLE ── */
+  .of-grid{display:grid;grid-template-columns:50px 1fr 60px;gap:4px 8px;align-items:center;font-size:11px}
+  .of-head{color:var(--n5);font-family:var(--font-mono);font-size:10px;padding-bottom:6px;border-bottom:1px solid var(--n3)}
+  .of-row{padding:5px 0;border-bottom:1px solid var(--n3)}
+  .of-row:last-child{border-bottom:none}
+  .org-badge{font-size:10px;padding:1px 6px;border-radius:99px;font-weight:500}
+  .pjsc{background:rgba(45,125,210,.2);color:#84C5F4}
+  .mpsc{background:rgba(82,183,136,.15);color:#52B788}
+  .outros{background:var(--n3);color:var(--n6)}
+  .delegacia{background:rgba(226,75,74,.15);color:#E24B4A}
+  .ima{background:rgba(186,117,23,.15);color:#F4D06F}
+
+  /* ── LEGEND ── */
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--n6);margin-top:8px}
+  .leg-dot{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:4px}
+
+  /* ── PAGES ── */
+  .page{display:none}
+  .page.active{display:block}
+
+  /* ── NF SEARCH ── */
+  input[type=text],select{background:var(--n3);border:1px solid var(--n4);color:var(--n8);border-radius:var(--radius);padding:6px 10px;font-size:12px;font-family:var(--font-main);outline:none}
+  input[type=text]:focus,select:focus{border-color:var(--g3)}
+  select option{background:var(--n2)}
+
+  /* ── FOOTER ── */
+  .footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--n3);font-size:11px;color:var(--n5);font-family:var(--font-mono)}
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--n1)}
+  ::-webkit-scrollbar-thumb{background:var(--n4);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─────────────────────────────────── -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="logo">🌿</div>
+    <div>
+      <h1>3ª Cia / 2º BPMA<span class="topbar-badge">Canoinhas</span></h1>
+      <span>Dashboard Operacional 2026</span>
+    </div>
+  </div>
+  <div class="topbar-right">Atualizado: mai/2026</div>
+</header>
+
+<div class="layout">
+
+<!-- ─── SIDEBAR ─────────────────────────────────── -->
+<aside class="sidebar">
+  <nav class="nav-section">
+    <div class="nav-label">Seções</div>
+    <button class="nav-item active" onclick="goPage('visao')"><span class="icon">📊</span>Visão Geral</button>
+    <button class="nav-item" onclick="goPage('p1')"><span class="icon">👥</span>P/1 · Efetivo</button>
+    <button class="nav-item" onclick="goPage('ferias')"><span class="icon">📅</span>Férias 2026</button>
+    <button class="nav-item" onclick="goPage('p3')"><span class="icon">🗺️</span>P/3 · Planejamento</button>
+    <button class="nav-item" onclick="goPage('p4')"><span class="icon">📦</span>P/4 · Logística</button>
+    <button class="nav-item" onclick="goPage('setec')"><span class="icon">⚖️</span>SETEC</button>
+  </nav>
+  <div class="nav-divider"></div>
+  <nav class="nav-section">
+    <div class="nav-label">Referência</div>
+    <button class="nav-item" onclick="goPage('alertas_ma')"><span class="icon">🌳</span>Alertas MA</button>
+    <button class="nav-item" onclick="goPage('oficios')"><span class="icon">📋</span>Ofícios</button>
+  </nav>
+</aside>
+
+<!-- ─── MAIN ─────────────────────────────────────── -->
+<main class="main">
+
+<!-- ════ VISÃO GERAL ════ -->
+<div id="visao" class="page active">
+  <div class="page-header">
+    <div class="page-title">Visão Geral</div>
+    <div class="page-sub">Resumo de todos os setores · Jan–Mai 2026</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Efetivo total</div><div class="metric-value">49</div><div class="metric-sub">43 ativa + 06 CTISP</div></div>
+    <div class="metric m-blue"><div class="metric-label">Atendimentos P/3</div><div class="metric-value">592</div><div class="metric-sub">jan–mai 2026</div></div>
+    <div class="metric m-amber"><div class="metric-label">AIAs lavrados</div><div class="metric-value">88</div><div class="metric-sub">média 17,6/mês</div></div>
+    <div class="metric m-green"><div class="metric-label">Saldo P/4</div><div class="metric-value">R$151k</div><div class="metric-sub">convênios ativos</div></div>
+    <div class="metric m-red"><div class="metric-label">Alertas MA</div><div class="metric-value">37</div><div class="metric-sub">61,1 ha detectados</div></div>
+    <div class="metric"><div class="metric-label">SETEC processos</div><div class="metric-value">86</div><div class="metric-sub">2026 · média 17,2/mês</div></div>
+    <div class="metric m-green"><div class="metric-label">Taxa acordos SETEC</div><div class="metric-value">95,2%</div><div class="metric-sub">das audiências realizadas</div></div>
+    <div class="metric"><div class="metric-label">Ofícios/Vistorias</div><div class="metric-value">114</div><div class="metric-sub">3 comarcas · 2026</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Demandas mensais — jan a mai/2026</div>
+      <div style="position:relative;height:200px"><canvas id="vg_dem"></canvas></div>
+      <div class="legend"><span><span class="leg-dot" style="background:#52B788"></span>Ocorrências</span><span><span class="leg-dot" style="background:#84C5F4"></span>Vistorias</span><span><span class="leg-dot" style="background:#F4D06F"></span>AIAs</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">SETEC — aguardando decisão</div>
+      <div style="position:relative;height:200px"><canvas id="vg_aguard"></canvas></div>
+      <div class="legend"><span><span class="leg-dot" style="background:#5C6B63"></span>2024</span><span><span class="leg-dot" style="background:#2D7DD2"></span>2025</span><span><span class="leg-dot" style="background:#52B788"></span>2026</span></div>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Efetivo por localidade</div>
+      <div style="position:relative;height:180px"><canvas id="vg_ef"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Alertas Mata Atlântica por município</div>
+      <div style="position:relative;height:180px"><canvas id="vg_ma"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ P/1 EFETIVO ════ -->
+<div id="p1" class="page">
+  <div class="page-header">
+    <div class="page-title">P/1 — Efetivo</div>
+    <div class="page-sub">Canoinhas · Porto União · Caçador</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Efetivo total</div><div class="metric-value">49</div><div class="metric-sub">43 ativa + 06 CTISP</div></div>
+    <div class="metric"><div class="metric-label">Canoinhas</div><div class="metric-value">26</div><div class="metric-sub">20 ativa + 06 CTISP</div></div>
+    <div class="metric"><div class="metric-label">Porto União</div><div class="metric-value">13</div></div>
+    <div class="metric"><div class="metric-label">Caçador</div><div class="metric-value">10</div></div>
+    <div class="metric"><div class="metric-label">Estagiários</div><div class="metric-value">5</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Distribuição por localidade</div><div style="position:relative;height:180px"><canvas id="p1_loc"></canvas></div></div>
+    <div class="card">
+      <div class="card-title">Por graduação</div>
+      <div class="data-row"><span class="data-label">1º Ten PM (Oficial)</span><span class="data-val">1</span></div>
+      <div class="data-row"><span class="data-label">Subtenente PM</span><span class="data-val">5</span></div>
+      <div class="data-row"><span class="data-label">1º Sargento PM</span><span class="data-val">11</span></div>
+      <div class="data-row"><span class="data-label">2º Sargento PM</span><span class="data-val">9</span></div>
+      <div class="data-row"><span class="data-label">3º Sargento PM</span><span class="data-val">14</span></div>
+      <div class="data-row"><span class="data-label">Cabo PM</span><span class="data-val">11</span></div>
+      <div class="data-row"><span class="data-label">Soldado PM</span><span class="data-val">3</span></div>
+      <div class="data-row"><span class="data-label">CTISP</span><span class="data-val">6</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Efetivo ativo — Canoinhas</div>
+    <div class="person-grid">
+      <div class="person-card"><div class="avatar av-cmd">CMT</div><div><div class="p-name">Edimar Boarão</div><div class="p-role">1º Ten PM · Comandante</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">St</div><div><div class="p-name">Hilário Ossowski</div><div class="p-role">St PM · P-4 / SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">St</div><div><div class="p-name">Sidnei Pereira</div><div class="p-role">St PM · AI / P-3</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">1Sgt</div><div><div class="p-name">Vipievski Junior</div><div class="p-role">1º Sgt PM · SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">1Sgt</div><div><div class="p-name">Cristiano Jenzura</div><div class="p-role">1º Sgt PM · AI / SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">3Sgt</div><div><div class="p-name">Heinz Rohrbacher</div><div class="p-role">3º Sgt PM · SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">3Sgt</div><div><div class="p-name">Flávio Mayer</div><div class="p-role">3º Sgt PM · SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-pm">Cb</div><div><div class="p-name">Telmo Ossowski</div><div class="p-role">Cb PM · Aux P-4</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">St</div><div><div class="p-name">Ivo Moraci Adur</div><div class="p-role">St PM · Sentinela</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">1Sgt</div><div><div class="p-name">Régis Kuminek</div><div class="p-role">1º Sgt PM · SETEC</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">1Sgt</div><div><div class="p-name">Mário Sérgio Oleskovicz</div><div class="p-role">1º Sgt PM · Cmt Guarnição</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">2Sgt</div><div><div class="p-name">Luciano Ruthes</div><div class="p-role">2º Sgt PM · Sentinela</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">2Sgt</div><div><div class="p-name">Gilson Cordeiro</div><div class="p-role">2º Sgt PM · Cmt Guarnição</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">3Sgt</div><div><div class="p-name">Jeferson Cavalet</div><div class="p-role">3º Sgt PM · Cmt Guarnição</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">3Sgt</div><div><div class="p-name">Josué Zellner</div><div class="p-role">3º Sgt PM · Pat/Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-nco">3Sgt</div><div><div class="p-name">Eloyr Waldmann Jr.</div><div class="p-role">3º Sgt PM · Pat/Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-pm">Cb</div><div><div class="p-name">Cláudio Kubiak</div><div class="p-role">Cb PM · Pat/Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-pm">Cb</div><div><div class="p-name">Neliton da Silva</div><div class="p-role">Cb PM · Pat/Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-pm">Cb</div><div><div class="p-name">Eriel Kuminek</div><div class="p-role">Cb PM · Pat/Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-pm">Sd</div><div><div class="p-name">Gabriela Grosbeli</div><div class="p-role">Sd PM · P-5 / GEA</div></div></div>
+    </div>
+    <div class="card-title" style="margin-top:16px">CTISP — Canoinhas</div>
+    <div class="person-grid">
+      <div class="person-card"><div class="avatar av-ctisp">St</div><div><div class="p-name">Ivan Veiga</div><div class="p-role">St RR · Aux P-1 / Sgtção</div></div></div>
+      <div class="person-card"><div class="avatar av-ctisp">2Sgt</div><div><div class="p-name">Rosilene Munhoz</div><div class="p-role">2º Sgt · GEA / Aux P-5</div></div></div>
+      <div class="person-card"><div class="avatar av-ctisp">2Sgt</div><div><div class="p-name">Carlos Roberto Betto</div><div class="p-role">2º Sgt · Sentinela</div></div></div>
+      <div class="person-card"><div class="avatar av-ctisp">2Sgt</div><div><div class="p-name">Jorge Henrique Ferreira</div><div class="p-role">2º Sgt · Sentinela</div></div></div>
+      <div class="person-card"><div class="avatar av-ctisp">2Sgt</div><div><div class="p-name">José Jair Fernandes</div><div class="p-role">2º Sgt · Mot</div></div></div>
+      <div class="person-card"><div class="avatar av-ctisp">3Sgt</div><div><div class="p-name">Marcos Antunes</div><div class="p-role">3º Sgt · Aux P-4</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FÉRIAS ════ -->
+<div id="ferias" class="page">
+  <div class="page-header">
+    <div class="page-title">Férias 2026</div>
+    <div class="page-sub">Plano de férias anual — todas as sedes</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">PMs com férias 2026</div><div class="metric-value">42</div></div>
+    <div class="metric m-amber"><div class="metric-label">Mês com + saídas</div><div class="metric-value">Jan</div><div class="metric-sub">7 PMs nas 3 sedes</div></div>
+    <div class="metric m-green"><div class="metric-label">Sem afastamento</div><div class="metric-value">Ago</div><div class="metric-sub">Canoinhas e Caçador</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Canoinhas — Férias 2026</div>
+      <div class="cal-grid">
+        <div class="cal-month">Jan</div><div class="cal-pills"><span class="pill pill-gn">Ivo</span><span class="pill pill-gn">Ruthes</span><span class="pill pill-gn">Gabriela</span><span class="pill pill-gn">Mayer</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Fev</div><div class="cal-pills"><span class="pill pill-gn">Hilário</span><span class="pill pill-bl">Veiga CTISP</span><span class="pill pill-bl">Rosilene CTISP</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Mar</div><div class="cal-pills"><span class="pill pill-gn">Sidnei</span><span class="pill pill-bl">Betto CTISP</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Mai</div><div class="cal-pills"><span class="pill pill-gn">Régis</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Jun</div><div class="cal-pills"><span class="pill pill-gn">Cristiano</span><span class="pill pill-gn">Mário Sérgio</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Jul</div><div class="cal-pills"><span class="pill pill-gn">Vipievski</span><span class="pill pill-gn">Cavalet</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Set</div><div class="cal-pills"><span class="pill pill-gn">Rohrbacher</span><span class="pill pill-gn">Kuminek</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Out</div><div class="cal-pills"><span class="pill pill-gn">Kubiak</span><span class="pill pill-gn">Da Silva</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Nov</div><div class="cal-pills"><span class="pill pill-gn">Zellner</span><span class="pill pill-bl">Marcos CTISP</span></div>
+        <div class="cal-sep"></div>
+        <div class="cal-month">Dez</div><div class="cal-pills"><span class="pill pill-gn">Cordeiro</span><span class="pill pill-gn">Waldmann</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><div class="card-title">Porto União — Férias 2026</div>
+        <div class="cal-grid">
+          <div class="cal-month">Fev</div><div class="cal-pills"><span class="pill pill-bl">Adilson CTISP</span><span class="pill pill-gn">Maurício</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Mar</div><div class="cal-pills"><span class="pill pill-gn">Lombardi</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Abr</div><div class="cal-pills"><span class="pill pill-gn">Angela Kmita</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Mai</div><div class="cal-pills"><span class="pill pill-gn">Getúlio Tonet</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Jun</div><div class="cal-pills"><span class="pill pill-gn">João Oliveira</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Jul</div><div class="cal-pills"><span class="pill pill-gn">Frankoski</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Ago</div><div class="cal-pills"><span class="pill pill-gn">Valdemar Ricardo</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Set</div><div class="cal-pills"><span class="pill pill-gn">Jair Bednarczuk</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Out</div><div class="cal-pills"><span class="pill pill-gn">Matias Weber</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Nov</div><div class="cal-pills"><span class="pill pill-bl">Evandro Caon CTISP</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Dez</div><div class="cal-pills"><span class="pill pill-gn">Edson Sozo</span><span class="pill pill-gn">Thiago Misk.</span></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Caçador — Férias 2026</div>
+        <div class="cal-grid">
+          <div class="cal-month">Jan</div><div class="cal-pills"><span class="pill pill-gn">Osmar Sonego</span><span class="pill pill-gn">A. Bortolini</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Fev</div><div class="cal-pills"><span class="pill pill-gn">Dino Pasqual</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Jul</div><div class="cal-pills"><span class="pill pill-gn">C. Oechsler</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Ago</div><div class="cal-pills"><span class="pill pill-gn">Claudiceu Rech</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Set</div><div class="cal-pills"><span class="pill pill-gn">A. Moraes</span></div>
+          <div class="cal-sep"></div>
+          <div class="cal-month">Dez</div><div class="cal-pills"><span class="pill pill-gn">Rafael Scopel</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ P/3 PLANEJAMENTO ════ -->
+<div id="p3" class="page">
+  <div class="page-header">
+    <div class="page-title">P/3 — Planejamento</div>
+    <div class="page-sub">Demandas mensais · Jan–Mai 2026</div>
+  </div>
+  <div class="metric-grid">
+    <div class="metric m-blue"><div class="metric-label">Total atendimentos</div><div class="metric-value">592</div></div>
+    <div class="metric"><div class="metric-label">Ocorrências</div><div class="metric-value">246</div><div class="metric-sub">média 49/mês</div></div>
+    <div class="metric"><div class="metric-label">Vistorias/Req.</div><div class="metric-value">223</div><div class="metric-sub">média 44,6/mês</div></div>
+    <div class="metric m-amber"><div class="metric-label">AIAs lavrados</div><div class="metric-value">88</div><div class="metric-sub">média 17,6/mês</div></div>
+    <div class="metric"><div class="metric-label">Resgates animais</div><div class="metric-value">90</div></div>
+    <div class="metric"><div class="metric-label">Prog. operacional</div><div class="metric-value">81</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Total atendimentos por mês</div><div style="position:relative;height:200px"><canvas id="p3_total"></canvas></div></div>
+    <div class="card"><div class="card-title">Composição mensal</div><div style="position:relative;height:200px"><canvas id="p3_tipo"></canvas></div>
+      <div class="legend"><span><span class="leg-dot" style="background:#52B788"></span>Ocorr.</span><span><span class="leg-dot" style="background:#84C5F4"></span>Vistorias</span><span><span class="leg-dot" style="background:#F4D06F"></span>AIAs</span><span><span class="leg-dot" style="background:#E24B4A"></span>Resgates</span><span><span class="leg-dot" style="background:#A78BDD"></span>Prog.Op.</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Indicadores mensais detalhados</div>
+    <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-mono)">
+      <tr style="color:var(--n5);border-bottom:1px solid var(--n3)"><th style="text-align:left;padding:6px 8px;font-weight:500">Mês</th><th style="padding:6px 8px">Ocorr.</th><th style="padding:6px 8px">Vistorias</th><th style="padding:6px 8px">BOPM/PC</th><th style="padding:6px 8px">BO NIPA</th><th style="padding:6px 8px">Corresp.</th><th style="padding:6px 8px">Resgates</th><th style="padding:6px 8px">AIAs</th><th style="padding:6px 8px;color:var(--g4)">Total</th></tr>
+      <tr style="border-bottom:1px solid var(--n3)"><td style="padding:6px 8px;color:var(--n7)">JAN</td><td style="text-align:center;padding:6px 8px">70</td><td style="text-align:center;padding:6px 8px">31</td><td style="text-align:center;padding:6px 8px">4</td><td style="text-align:center;padding:6px 8px">8</td><td style="text-align:center;padding:6px 8px">2</td><td style="text-align:center;padding:6px 8px">30</td><td style="text-align:center;padding:6px 8px">15</td><td style="text-align:center;padding:6px 8px;color:var(--g4);font-weight:600">136</td></tr>
+      <tr style="border-bottom:1px solid var(--n3);background:rgba(255,255,255,.02)"><td style="padding:6px 8px;color:var(--n7)">FEV</td><td style="text-align:center;padding:6px 8px">54</td><td style="text-align:center;padding:6px 8px">52</td><td style="text-align:center;padding:6px 8px">1</td><td style="text-align:center;padding:6px 8px">7</td><td style="text-align:center;padding:6px 8px">13</td><td style="text-align:center;padding:6px 8px">21</td><td style="text-align:center;padding:6px 8px">18</td><td style="text-align:center;padding:6px 8px;color:var(--g4);font-weight:600">141</td></tr>
+      <tr style="border-bottom:1px solid var(--n3)"><td style="padding:6px 8px;color:var(--n7)">MAR</td><td style="text-align:center;padding:6px 8px">40</td><td style="text-align:center;padding:6px 8px">53</td><td style="text-align:center;padding:6px 8px">0</td><td style="text-align:center;padding:6px 8px">10</td><td style="text-align:center;padding:6px 8px">1</td><td style="text-align:center;padding:6px 8px">19</td><td style="text-align:center;padding:6px 8px">24</td><td style="text-align:center;padding:6px 8px;color:var(--g4);font-weight:600">126</td></tr>
+      <tr style="border-bottom:1px solid var(--n3);background:rgba(255,255,255,.02)"><td style="padding:6px 8px;color:var(--n7)">ABR</td><td style="text-align:center;padding:6px 8px">38</td><td style="text-align:center;padding:6px 8px">41</td><td style="text-align:center;padding:6px 8px">3</td><td style="text-align:center;padding:6px 8px">—</td><td style="text-align:center;padding:6px 8px">—</td><td style="text-align:center;padding:6px 8px">10</td><td style="text-align:center;padding:6px 8px">11</td><td style="text-align:center;padding:6px 8px;color:var(--a2);font-weight:600">96</td></tr>
+      <tr><td style="padding:6px 8px;color:var(--n7)">MAI</td><td style="text-align:center;padding:6px 8px">44</td><td style="text-align:center;padding:6px 8px">46</td><td style="text-align:center;padding:6px 8px">1</td><td style="text-align:center;padding:6px 8px">—</td><td style="text-align:center;padding:6px 8px">—</td><td style="text-align:center;padding:6px 8px">10</td><td style="text-align:center;padding:6px 8px">20</td><td style="text-align:center;padding:6px 8px;color:var(--a2);font-weight:600">93</td></tr>
+    </table></div>
+  </div>
+</div>
+
+<!-- ════ ALERTAS MA ════ -->
+<div id="alertas_ma" class="page">
+  <div class="page-header"><div class="page-title">Alertas Mata Atlântica</div><div class="page-sub">Monitoramento 2025 · 7 municípios</div></div>
+  <div class="metric-grid">
+    <div class="metric m-red"><div class="metric-label">Total alertas</div><div class="metric-value">37</div></div>
+    <div class="metric m-amber"><div class="metric-label">Autuados</div><div class="metric-value">11</div><div class="metric-sub">29,7%</div></div>
+    <div class="metric"><div class="metric-label">Área detectada</div><div class="metric-value">61,1 ha</div></div>
+    <div class="metric m-green"><div class="metric-label">Multas</div><div class="metric-value">R$229k</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Alertas por município</div><div style="position:relative;height:200px"><canvas id="ma_mun"></canvas></div></div>
+    <div class="card"><div class="card-title">Área embargada (ha)</div><div style="position:relative;height:200px"><canvas id="ma_area"></canvas></div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Casos autuados — detalhamento</div>
+    <div class="at-grid at-head"><span>Alerta</span><span>Município</span><span>Área (ha)</span><span>AIA</span><span>Situação RIT</span><span>Multa</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1369412</span><span>Itaiópolis</span><span>0,91</span><span>17389-E</span><span>Finalizado</span><span style="color:var(--g4)">R$ 10.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1264399</span><span>Itaiópolis</span><span>0,75</span><span>16043-E</span><span>Enviado</span><span style="color:var(--g4)">R$ 5.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1333411</span><span>Papanduva</span><span>0,97</span><span>15990-E</span><span>Preenchido CPMA</span><span style="color:var(--g4)">R$ 5.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1333156</span><span>Papanduva</span><span>2,11</span><span>15991-E</span><span>Preenchido CPMA</span><span style="color:var(--g4)">R$ 15.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1446642</span><span>Papanduva</span><span>7,27</span><span>13210-E</span><span>Finalizado</span><span style="color:var(--g4)">R$ 67.500</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1368982</span><span>Rio Negrinho</span><span>2,42</span><span>16041-E</span><span>Finalizado 03/06/26</span><span style="color:var(--g4)">R$ 45.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1337984</span><span>Rio Negrinho</span><span>1,82</span><span>16036-E</span><span>Preenchido CPMA</span><span style="color:var(--g4)">R$ 15.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1306923</span><span>Rio Negrinho</span><span>4,89</span><span>16041/42-E</span><span>Preenchido CPMA</span><span style="color:var(--g4)">R$ 50.100</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1333351</span><span>Mafra</span><span>0,66</span><span>15982/80-E</span><span>Link CPMA</span><span style="color:var(--g4)">R$ 11.450</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1309701</span><span>Monte Castelo</span><span>0,64</span><span>15989-E</span><span>Preenchido CPMA</span><span style="color:var(--g4)">R$ 5.000</span></div>
+    <div class="at-grid at-row"><span style="color:var(--n6);font-family:var(--font-mono)">1268023</span><span>Itaiópolis</span><span>1,95</span><span>—</span><span>Autuado em 2024</span><span style="color:var(--n5)">—</span></div>
+  </div>
+</div>
+
+<!-- ════ OFÍCIOS ════ -->
+<div id="oficios" class="page">
+  <div class="page-header"><div class="page-title">Ofícios e Vistorias</div><div class="page-sub">3 comarcas · 2026</div></div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Total ofícios</div><div class="metric-value">114</div></div>
+    <div class="metric m-green"><div class="metric-label">Atendidos</div><div class="metric-value">106</div><div class="metric-sub">93%</div></div>
+    <div class="metric m-red"><div class="metric-label">Pendentes</div><div class="metric-value">8</div></div>
+  </div>
+  <div class="three-col">
+    <div class="card"><div class="card-title">Canoinhas</div>
+      <div class="data-row"><span class="data-label">Total</span><span class="data-val">54</span></div>
+      <div class="data-row"><span class="data-label">Atendidos</span><span class="data-val" style="color:var(--g4)">49</span></div>
+      <div class="data-row"><span class="data-label">Pendentes</span><span class="data-val" style="color:var(--r2)">5</span></div>
+      <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--g3)"></div></div></div>
+      <p style="font-size:10px;color:var(--n5);margin-top:3px;font-family:var(--font-mono)">91% atendidos</p>
+    </div>
+    <div class="card"><div class="card-title">Mafra</div>
+      <div class="data-row"><span class="data-label">Total</span><span class="data-val">36</span></div>
+      <div class="data-row"><span class="data-label">Atendidos</span><span class="data-val" style="color:var(--g4)">35</span></div>
+      <div class="data-row"><span class="data-label">Pendentes</span><span class="data-val" style="color:var(--r2)">1</span></div>
+      <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:97%;background:var(--g3)"></div></div></div>
+      <p style="font-size:10px;color:var(--n5);margin-top:3px;font-family:var(--font-mono)">97% atendidos</p>
+    </div>
+    <div class="card"><div class="card-title">Rio Negrinho</div>
+      <div class="data-row"><span class="data-label">Total</span><span class="data-val">24</span></div>
+      <div class="data-row"><span class="data-label">Atendidos</span><span class="data-val" style="color:var(--g4)">22</span></div>
+      <div class="data-row"><span class="data-label">Pendentes</span><span class="data-val" style="color:var(--r2)">2</span></div>
+      <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:92%;background:var(--g3)"></div></div></div>
+      <p style="font-size:10px;color:var(--n5);margin-top:3px;font-family:var(--font-mono)">92% atendidos</p>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Por órgão demandante</div><div style="position:relative;height:200px"><canvas id="of_orgao"></canvas></div></div>
+    <div class="card"><div class="card-title">Ofícios recentes — Canoinhas</div>
+      <div class="of-grid of-head"><span>Órgão</span><span>Localidade / Demanda</span><span>Status</span></div>
+      <div class="of-grid of-row"><span class="org-badge pjsc">PJSC</span><span>Canoinhas - Barra Mansa · David Milcheski</span><span><span class="badge b-blue">Emp.</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge mpsc">MPSC</span><span>Major Vieira - Sto. Antônio · Silvio Kizema</span><span><span class="badge b-green">OK</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge pjsc">PJSC</span><span>Canoinhas - Piedade · Angelo Muller</span><span><span class="badge b-blue">Emp.</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge mpsc">MPSC</span><span>Três Barras - Km 2 · Nilton Sawinski</span><span><span class="badge b-green">OK</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge pjsc">PJSC</span><span>Canoinhas - Rio dos Pardos · M. Gontarek</span><span><span class="badge b-green">OK</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge pjsc">PJSC</span><span>Três Barras/Mafra · WestRock APP</span><span><span class="badge b-green">OK</span></span></div>
+      <div class="of-grid of-row"><span class="org-badge pjsc">PJSC</span><span>Canoinhas - S.J. Tamanduá · E. Hacker</span><span><span class="badge b-amber">Pend.</span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ P/4 LOGÍSTICA ════ -->
+<div id="p4" class="page">
+  <div class="page-header"><div class="page-title">P/4 — Logística</div><div class="page-sub">Controle de Convênios e Notas Fiscais</div></div>
+  <div class="metric-grid">
+    <div class="metric m-green"><div class="metric-label">Saldo disponível</div><div class="metric-value">R$151,6k</div></div>
+    <div class="metric m-blue"><div class="metric-label">Entradas recebidas</div><div class="metric-value">R$215,2k</div></div>
+    <div class="metric m-amber"><div class="metric-label">Total empenhado</div><div class="metric-value">R$63,6k</div></div>
+    <div class="metric"><div class="metric-label">Convênios ativos</div><div class="metric-value">4</div><div class="metric-sub">R$14k/mês</div></div>
+  </div>
+  <div class="card"><div class="card-title">Execução financeira — convênios ativos</div><div style="position:relative;height:200px"><canvas id="p4_conv"></canvas></div>
+    <div class="legend"><span><span class="leg-dot" style="background:#2D7DD2"></span>Entradas</span><span><span class="leg-dot" style="background:#E24B4A"></span>Gastos</span><span><span class="leg-dot" style="background:#52B788"></span>Saldo</span></div>
+  </div>
+  <div class="conv-card"><div class="conv-header"><div><div class="conv-name">Município de Três Barras</div><div class="conv-sub">Conv. 40471/2025 · R$ 4.000/mês · 36 meses</div></div><span class="badge b-green">Ativo</span></div><div class="conv-nums"><div><div class="cn-label">Entradas</div><div class="cn-val" style="color:var(--b4)">R$69.194</div></div><div><div class="cn-label">Gastos</div><div class="cn-val" style="color:var(--r2)">R$0</div></div><div><div class="cn-label">Saldo</div><div class="cn-val" style="color:var(--g4)">R$69.194</div></div></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--r2)"></div></div></div></div>
+  <div class="conv-card"><div class="conv-header"><div><div class="conv-name">Master Agroindustrial</div><div class="conv-sub">Conv. 47431/2025 · R$ 4.200/mês · 36 meses</div></div><span class="badge b-green">Ativo</span></div><div class="conv-nums"><div><div class="cn-label">Entradas</div><div class="cn-val" style="color:var(--b4)">R$25.200</div></div><div><div class="cn-label">Gastos</div><div class="cn-val" style="color:var(--r2)">R$4.002</div></div><div><div class="cn-label">Saldo</div><div class="cn-val" style="color:var(--g4)">R$21.198</div></div></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:16%;background:var(--a1)"></div></div></div></div>
+  <div class="conv-card"><div class="conv-header"><div><div class="conv-name">BigSafra</div><div class="conv-sub">Conv. 51946/2023 · R$ 3.000/mês · 36 meses</div></div><span class="badge b-amber">65% executado</span></div><div class="conv-nums"><div><div class="cn-label">Entradas</div><div class="cn-val" style="color:var(--b4)">R$90.000</div></div><div><div class="cn-label">Gastos</div><div class="cn-val" style="color:var(--r2)">R$58.971</div></div><div><div class="cn-label">Saldo</div><div class="cn-val" style="color:var(--g4)">R$31.029</div></div></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--r2)"></div></div></div></div>
+  <div class="conv-card"><div class="conv-header"><div><div class="conv-name">Codeplan</div><div class="conv-sub">Conv. 20666/2025 · R$ 2.800/mês · 24 meses</div></div><span class="badge b-green">Ativo</span></div><div class="conv-nums"><div><div class="cn-label">Entradas</div><div class="cn-val" style="color:var(--b4)">R$30.800</div></div><div><div class="cn-label">Gastos</div><div class="cn-val" style="color:var(--r2)">R$600</div></div><div><div class="cn-label">Saldo</div><div class="cn-val" style="color:var(--g4)">R$30.200</div></div></div><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:2%;background:var(--a1)"></div></div></div></div>
+</div>
+
+<!-- ════ SETEC ════ -->
+<div id="setec" class="page">
+  <div class="page-header"><div class="page-title">SETEC</div><div class="page-sub">Seção Técnica · Jan–Mai 2026</div></div>
+  <div class="metric-grid">
+    <div class="metric"><div class="metric-label">Processos 2026</div><div class="metric-value">86</div><div class="metric-sub">média 17,2/mês</div></div>
+    <div class="metric"><div class="metric-label">Decisões emitidas</div><div class="metric-value">111</div><div class="metric-sub">média 22,2/mês</div></div>
+    <div class="metric m-green"><div class="metric-label">Taxa de acordos</div><div class="metric-value">95,2%</div></div>
+    <div class="metric"><div class="metric-label">Dívida ativa</div><div class="metric-value">44</div><div class="metric-sub">inserções</div></div>
+    <div class="metric"><div class="metric-label">Audiências realiz.</div><div class="metric-value">63</div></div>
+    <div class="metric m-green"><div class="metric-label">Comparecimento</div><div class="metric-value">92,6%</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="card-title">Entrada de processos — 2026</div><div style="position:relative;height:180px"><canvas id="st_proc"></canvas></div></div>
+    <div class="card"><div class="card-title">Audiências de conciliação</div>
+      <div class="data-row"><span class="data-label">Designadas</span><span class="data-val">68</span></div>
+      <div class="data-row"><span class="data-label">Realizadas</span><span class="data-val">63</span></div>
+      <div class="data-row"><span class="data-label">Acordos celebrados</span><span class="data-val" style="color:var(--g4)">60</span></div>
+      <div class="data-row"><span class="data-label">Sem acordo</span><span class="data-val" style="color:var(--r2)">3</span></div>
+      <div class="data-row"><span class="data-label">Comparecimento</span><span class="data-val"><span class="badge b-green">92,6%</span></span></div>
+      <div class="data-row"><span class="data-label">Taxa de acordo</span><span class="data-val"><span class="badge b-green">95,2%</span></span></div>
+      <div class="data-row"><span class="data-label">Taxa de recusa</span><span class="data-val"><span class="badge b-red">4,76%</span></span></div>
+      <div class="data-row"><span class="data-label">% ausências</span><span class="data-val"><span class="badge b-red">7,35%</span></span></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title">Processos aguardando decisão — evolução</div><div style="position:relative;height:200px"><canvas id="st_aguard"></canvas></div>
+    <div class="legend"><span><span class="leg-dot" style="background:#5C6B63"></span>2024</span><span><span class="leg-dot" style="background:#2D7DD2"></span>2025</span><span><span class="leg-dot" style="background:#52B788"></span>2026</span></div>
+  </div>
+  <div class="card"><div class="card-title">Processos por ano — instaurados × despachados × aguardando</div><div style="position:relative;height:220px"><canvas id="st_anos"></canvas></div>
+    <div class="legend"><span><span class="leg-dot" style="background:#2D7DD2"></span>Instaurados</span><span><span class="leg-dot" style="background:#52B788"></span>Despachados</span><span><span class="leg-dot" style="background:#E24B4A"></span>Aguardando</span></div>
+  </div>
+</div>
+
+<div class="footer">3ª Cia / 2º BPMA · Canoinhas-SC · Dashboard gerado em jun/2026 · Dados: P/1, P/3, P/4, SETEC</div>
+</main>
+</div>
+
+<script>
+// ─── NAVEGAÇÃO ───────────────────────────────────────────────
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btn=document.querySelector('[onclick="goPage(\''+id+'\')"]');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ─── CHART DEFAULTS ──────────────────────────────────────────
+Chart.defaults.color='#8A9E94';
+Chart.defaults.font.family='IBM Plex Mono, monospace';
+Chart.defaults.font.size=10;
+const G={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+
+const meses=['Jan','Fev','Mar','Abr','Mai'];
+
+// VISÃO GERAL
+new Chart(document.getElementById('vg_dem'),{type:'bar',data:{labels:meses,datasets:[
+  {label:'Ocorr.',data:[70,54,40,38,44],backgroundColor:'#52B788'},
+  {label:'Vistorias',data:[31,52,53,41,46],backgroundColor:'#2D7DD2'},
+  {label:'AIAs',data:[15,18,24,11,20],backgroundColor:'#F4D06F'},
+]},options:{...G,scales:{x:{stacked:true,ticks:{color:'#5C6B63'}},y:{stacked:true,beginAtZero:true,ticks:{color:'#5C6B63'}}}}});
+
+new Chart(document.getElementById('vg_aguard'),{type:'line',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],datasets:[
+  {label:'2024',data:[279,265,248,243,232,212,209,206,189,189,187,182],borderColor:'#3D4F47',tension:.3,pointRadius:2},
+  {label:'2025',data:[159,150,133,121,117,111,101,96,108,104,110,84],borderColor:'#2D7DD2',tension:.3,pointRadius:2},
+  {label:'2026',data:[79,67,68,62,67,null,null,null,null,null,null,null],borderColor:'#52B788',tension:.3,pointRadius:3,borderWidth:2},
+]},options:{...G,spanGaps:false,scales:{y:{beginAtZero:false,ticks:{color:'#5C6B63'}},x:{ticks:{color:'#5C6B63'}}}}});
+
+new Chart(document.getElementById('vg_ef'),{type:'doughnut',data:{labels:['Canoinhas','Porto União','Caçador','Estagiários'],datasets:[{data:[26,13,10,5],backgroundColor:['#2C6E49','#2D7DD2','#BA7517','#3D4F47'],borderWidth:2,borderColor:'#1C2620'}]},options:{...G}});
+
+new Chart(document.getElementById('vg_ma'),{type:'bar',data:{labels:['Canoinhas','Itaiópolis','Maj.Vieira','Mafra','R.Negrinho','M.Castelo','Papanduva'],datasets:[{label:'Alertas',data:[3,15,4,3,4,1,7],backgroundColor:'#E24B4A'}]},options:{...G,scales:{x:{ticks:{color:'#5C6B63',maxRotation:30}},y:{beginAtZero:true,ticks:{color:'#5C6B63',stepSize:2}}}}});
+
+// P/1
+new Chart(document.getElementById('p1_loc'),{type:'doughnut',data:{labels:['Canoinhas','Porto União','Caçador','Estagiários'],datasets:[{data:[26,13,10,5],backgroundColor:['#52B788','#2D7DD2','#F4D06F','#3D4F47'],borderWidth:2,borderColor:'#1C2620'}]},options:{...G}});
+
+// P/3
+new Chart(document.getElementById('p3_total'),{type:'line',data:{labels:meses,datasets:[{data:[136,141,126,96,93],borderColor:'#52B788',backgroundColor:'rgba(82,183,136,.1)',tension:.3,fill:true,pointRadius:5}]},options:{...G,scales:{y:{min:80,ticks:{color:'#5C6B63'}},x:{ticks:{color:'#5C6B63'}}}}});
+new Chart(document.getElementById('p3_tipo'),{type:'bar',data:{labels:meses,datasets:[
+  {label:'Ocorr.',data:[70,54,40,38,44],backgroundColor:'#52B788'},
+  {label:'Vistorias',data:[31,52,53,41,46],backgroundColor:'#84C5F4'},
+  {label:'AIAs',data:[15,18,24,11,20],backgroundColor:'#F4D06F'},
+  {label:'Resgates',data:[30,21,19,10,10],backgroundColor:'#E24B4A'},
+  {label:'ProgOp',data:[20,15,26,17,3],backgroundColor:'#A78BDD'},
+]},options:{...G,scales:{x:{stacked:true,ticks:{color:'#5C6B63'}},y:{stacked:true,beginAtZero:true,ticks:{color:'#5C6B63'}}}}});
+
+// MA
+new Chart(document.getElementById('ma_mun'),{type:'bar',data:{labels:['Canoinhas','Itaiópolis','Maj.Vieira','Mafra','R.Negrinho','M.Castelo','Papanduva'],datasets:[
+  {label:'Total',data:[3,15,4,3,4,1,7],backgroundColor:'#2D7DD2'},
+  {label:'Autuados',data:[0,3,0,1,3,1,3],backgroundColor:'#52B788'},
+]},options:{...G,scales:{x:{ticks:{color:'#5C6B63',maxRotation:30}},y:{beginAtZero:true,ticks:{color:'#5C6B63',stepSize:2}}}}});
+new Chart(document.getElementById('ma_area'),{type:'bar',data:{labels:['Canoinhas','Itaiópolis','Maj.Vieira','Mafra','R.Negrinho','M.Castelo','Papanduva'],datasets:[{data:[7.51,13.09,9.49,6.57,9.55,0.64,14.22],backgroundColor:['#3D4F47','#E24B4A','#BA7517','#52B788','#2D7DD2','#A78BDD','#D85A30']}]},options:{...G,scales:{x:{ticks:{color:'#5C6B63',maxRotation:30}},y:{beginAtZero:true,ticks:{color:'#5C6B63'}}}}});
+
+// OFÍCIOS
+new Chart(document.getElementById('of_orgao'),{type:'doughnut',data:{labels:['PJSC','MPSC','Outros','Delegacia','IMA','BOPM','Prefeitura','Federal'],datasets:[{data:[59,21,10,4,1,3,2,1],backgroundColor:['#2D7DD2','#52B788','#3D4F47','#E24B4A','#F4D06F','#D85A30','#A78BDD','#1D9E75'],borderWidth:2,borderColor:'#1C2620'}]},options:{...G}});
+
+// P/4
+new Chart(document.getElementById('p4_conv'),{type:'bar',data:{labels:['Três Barras','Master','BigSafra','Codeplan'],datasets:[
+  {label:'Entradas',data:[69194,25200,90000,30800],backgroundColor:'#2D7DD2'},
+  {label:'Gastos',data:[0,4002,58971,600],backgroundColor:'#E24B4A'},
+  {label:'Saldo',data:[69194,21198,31029,30200],backgroundColor:'#52B788'},
+]},options:{...G,scales:{x:{ticks:{color:'#5C6B63'}},y:{beginAtZero:true,ticks:{color:'#5C6B63',callback:v=>'R$'+(v/1000).toFixed(0)+'k'}}}}});
+
+// SETEC
+new Chart(document.getElementById('st_proc'),{type:'line',data:{labels:['Jan','Fev','Mar','Abr','Mai'],datasets:[{data:[13,18,24,11,20],borderColor:'#2D7DD2',backgroundColor:'rgba(45,125,210,.1)',tension:.3,fill:true,pointRadius:5}]},options:{...G,scales:{y:{beginAtZero:true,ticks:{color:'#5C6B63'}},x:{ticks:{color:'#5C6B63'}}}}});
+new Chart(document.getElementById('st_aguard'),{type:'line',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],datasets:[
+  {data:[279,265,248,243,232,212,209,206,189,189,187,182],borderColor:'#3D4F47',tension:.3,pointRadius:2},
+  {data:[159,150,133,121,117,111,101,96,108,104,110,84],borderColor:'#2D7DD2',tension:.3,pointRadius:2},
+  {data:[79,67,68,62,67,null,null,null,null,null,null,null],borderColor:'#52B788',tension:.3,pointRadius:3,borderWidth:2},
+]},options:{...G,spanGaps:false,scales:{y:{beginAtZero:false,ticks:{color:'#5C6B63'}},x:{ticks:{color:'#5C6B63'}}}}});
+new Chart(document.getElementById('st_anos'),{type:'bar',data:{labels:['2018','2019','2020','2021','2022','2023','2024','2025','2026'],datasets:[
+  {label:'Instaurados',data:[270,257,311,384,321,247,263,262,86],backgroundColor:'#2D7DD2'},
+  {label:'Despachados',data:[270,257,311,384,321,247,263,244,26],backgroundColor:'#52B788'},
+  {label:'Aguardando',data:[0,0,0,0,0,0,0,7,60],backgroundColor:'#E24B4A'},
+]},options:{...G,scales:{x:{ticks:{color:'#5C6B63'}},y:{beginAtZero:true,ticks:{color:'#5C6B63'}}}}});
+</script>
+</body>
+</html>
